@@ -1,0 +1,348 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Mural de Mensagens</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+        body {
+            background: linear-gradient(145deg, #f8f0fc 0%, #e1d5f0 100%);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+        }
+        .container {
+            max-width: 700px;
+            width: 100%;
+            background-color: rgba(255, 255, 255, 0.7);
+            backdrop-filter: blur(8px);
+            border-radius: 40px;
+            box-shadow: 0 20px 40px rgba(0, 0, 0, 0.1), 0 4px 12px rgba(0, 0, 0, 0.05);
+            padding: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.5);
+        }
+        h1 {
+            font-size: 2.2rem;
+            font-weight: 600;
+            color: #4a2b5e;
+            margin-bottom: 8px;
+            letter-spacing: -0.5px;
+            text-shadow: 2px 2px 0 rgba(255,255,255,0.5);
+        }
+        .sub {
+            color: #6b4f7f;
+            margin-bottom: 32px;
+            font-style: italic;
+            border-left: 4px solid #b794d9;
+            padding-left: 16px;
+            background: rgba(255,255,255,0.3);
+            border-radius: 0 20px 20px 0;
+        }
+        .form-card {
+            background: rgba(255, 250, 240, 0.8);
+            border-radius: 32px;
+            padding: 24px;
+            margin-bottom: 32px;
+            box-shadow: inset 0 2px 4px rgba(255,255,255,0.8), 0 8px 12px rgba(0,0,0,0.05);
+            border: 1px solid #f0e2ff;
+        }
+        .input-group {
+            margin-bottom: 20px;
+        }
+        label {
+            display: block;
+            font-weight: 600;
+            color: #3f2b4f;
+            margin-bottom: 6px;
+            font-size: 1rem;
+            padding-left: 8px;
+        }
+        input, textarea {
+            width: 100%;
+            padding: 16px 20px;
+            border: 2px solid #e9d6ff;
+            border-radius: 40px;
+            font-size: 1rem;
+            background: white;
+            transition: 0.2s;
+            outline: none;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.02);
+        }
+        textarea {
+            border-radius: 30px;
+            resize: vertical;
+            min-height: 100px;
+        }
+        input:focus, textarea:focus {
+            border-color: #b47bd6;
+            box-shadow: 0 0 0 4px rgba(180, 123, 214, 0.2);
+        }
+        .btn-enviar {
+            background: #b47bd6;
+            border: none;
+            color: white;
+            font-weight: 700;
+            font-size: 1.3rem;
+            padding: 16px 32px;
+            border-radius: 60px;
+            width: 100%;
+            cursor: pointer;
+            transition: 0.2s;
+            letter-spacing: 0.5px;
+            box-shadow: 0 8px 0 #6b4f7f, 0 10px 20px rgba(0,0,0,0.1);
+            border: 2px solid #d8b8ff;
+        }
+        .btn-enviar:hover {
+            background: #c79bf0;
+            transform: translateY(-3px);
+            box-shadow: 0 10px 0 #6b4f7f, 0 15px 25px rgba(0,0,0,0.15);
+        }
+        .btn-enviar:active {
+            transform: translateY(5px);
+            box-shadow: 0 4px 0 #6b4f7f, 0 8px 12px rgba(0,0,0,0.1);
+        }
+        .mural {
+            background: rgba(255, 255, 255, 0.5);
+            border-radius: 32px;
+            padding: 24px;
+            border: 2px dashed #b794d9;
+        }
+        .mural h2 {
+            color: #4a2b5e;
+            font-weight: 600;
+            font-size: 1.8rem;
+            margin-bottom: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+        .mural h2 span {
+            background: #b794d9;
+            color: white;
+            font-size: 1rem;
+            padding: 4px 12px;
+            border-radius: 60px;
+        }
+        .lista-mensagens {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+        .mensagem-item {
+            background: white;
+            border-radius: 28px;
+            padding: 18px 22px;
+            border: 2px solid #f0e2ff;
+            box-shadow: 0 4px 8px rgba(0,0,0,0.02);
+            transition: 0.1s;
+            word-wrap: break-word;
+        }
+        .mensagem-item:hover {
+            border-color: #b47bd6;
+            background: #fefbff;
+        }
+        .mensagem-nome {
+            font-weight: 700;
+            color: #4a2b5e;
+            font-size: 1.2rem;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            margin-bottom: 6px;
+        }
+        .mensagem-nome::before {
+            content: "💬";
+            font-size: 1.2rem;
+            opacity: 0.8;
+        }
+        .mensagem-texto {
+            color: #2d1b38;
+            font-size: 1.1rem;
+            line-height: 1.4;
+            padding-left: 28px;
+        }
+        .vazio {
+            text-align: center;
+            color: #8a6d9c;
+            font-style: italic;
+            padding: 30px 20px;
+            background: #f5ebff;
+            border-radius: 50px;
+            font-size: 1.2rem;
+            border: 2px dashed #d7c0ee;
+        }
+        footer {
+            margin-top: 24px;
+            text-align: center;
+            color: #6b4f7f;
+            font-size: 0.9rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🌿 mural de mensagens</h1>
+        <div class="sub">escreva algo bonito ✨</div>
+
+        <div class="form-card">
+            <div class="input-group">
+                <label>👉 seu nome</label>
+                <input type="text" id="nomeInput" placeholder="Ex: Anônimo" maxlength="50">
+            </div>
+            <div class="input-group">
+                <label>💌 sua mensagem</label>
+                <textarea id="mensagemInput" placeholder="Digite sua mensagem..." maxlength="300"></textarea>
+            </div>
+            <button class="btn-enviar" id="btnEnviar">📨 enviar</button>
+        </div>
+
+        <div class="mural">
+            <h2>📋 mensagens <span id="contador">0</span></h2>
+            <ul class="lista-mensagens" id="listaMensagens">
+                <!-- Mensagens serão inseridas aqui via JS -->
+                <li class="vazio">Nenhuma mensagem ainda. Seja o primeiro! 💫</li>
+            </ul>
+        </div>
+        <footer>feito com 💜 para você</footer>
+    </div>
+
+    <script>
+        (function() {
+            // Array para guardar as mensagens { nome, mensagem }
+            let mensagens = [];
+
+            // Elementos do DOM
+            const nomeInput = document.getElementById('nomeInput');
+            const mensagemInput = document.getElementById('mensagemInput');
+            const btnEnviar = document.getElementById('btnEnviar');
+            const listaMensagens = document.getElementById('listaMensagens');
+            const contadorSpan = document.getElementById('contador');
+
+            // Carregar mensagens do localStorage (se houver) para manter depois de fechar a página
+            function carregarMensagens() {
+                const stored = localStorage.getItem('mensagensMural');
+                if (stored) {
+                    try {
+                        mensagens = JSON.parse(stored);
+                        // Garantir que é array
+                        if (!Array.isArray(mensagens)) mensagens = [];
+                    } catch (e) {
+                        mensagens = [];
+                    }
+                } else {
+                    // Mensagens iniciais para exemplo (fofas)
+                    mensagens = [
+                        { nome: 'Luna', mensagem: 'Obrigada por existir! 💖' },
+                        { nome: 'Miguel', mensagem: 'Hoje está um dia lindo 😊' },
+                        { nome: 'Flor', mensagem: 'A vida é feita de pequenos momentos ✨' }
+                    ];
+                }
+                atualizarMural();
+            }
+
+            // Salvar no localStorage
+            function salvarMensagens() {
+                localStorage.setItem('mensagensMural', JSON.stringify(mensagens));
+            }
+
+            // Atualizar a lista no HTML
+            function atualizarMural() {
+                // Limpar lista atual
+                listaMensagens.innerHTML = '';
+
+                if (mensagens.length === 0) {
+                    listaMensagens.innerHTML = '<li class="vazio">Nenhuma mensagem ainda. Seja o primeiro! 💫</li>';
+                    contadorSpan.textContent = '0';
+                    return;
+                }
+
+                // Ordenar da mais nova para a mais velha? Vamos manter a ordem de inserção (primeira mais antiga)
+                // Mas podemos reverter para mostrar a última primeiro? Vamos deixar como está: ultimas embaixo. 
+                // Ou inverter para aparecer a última primeiro? Vou deixar a última aparecendo no topo (mais recente primeiro)
+                // Para isso, iteramos ao contrário.
+                const mensagensReversa = [...mensagens].reverse();
+                for (let msg of mensagensReversa) {
+                    const li = document.createElement('li');
+                    li.className = 'mensagem-item';
+                    li.innerHTML = `
+                        <div class="mensagem-nome">${escapeHtml(msg.nome) || 'Anônimo'}</div>
+                        <div class="mensagem-texto">${escapeHtml(msg.mensagem)}</div>
+                    `;
+                    listaMensagens.appendChild(li);
+                }
+
+                contadorSpan.textContent = mensagens.length;
+            }
+
+            // Função simples para evitar XSS
+            function escapeHtml(text) {
+                if (!text) return '';
+                const map = {
+                    '&': '&amp;',
+                    '<': '&lt;',
+                    '>': '&gt;',
+                    '"': '&quot;',
+                    "'": '&#039;'
+                };
+                return text.replace(/[&<>"']/g, function(m) { return map[m]; });
+            }
+
+            // Enviar nova mensagem
+            function enviarMensagem() {
+                let nome = nomeInput.value.trim();
+                const mensagem = mensagemInput.value.trim();
+
+                if (mensagem === '') {
+                    alert('Por favor, escreva uma mensagem ❤️');
+                    return;
+                }
+
+                if (nome === '') {
+                    nome = 'Anônimo';
+                }
+
+                // Adicionar ao array
+                mensagens.push({ nome: nome, mensagem: mensagem });
+                salvarMensagens();
+                atualizarMural();
+
+                // Limpar campos
+                mensagemInput.value = '';
+                nomeInput.value = '';
+                // Foco volta para o nome? talvez mensagem
+                mensagemInput.focus();
+            }
+
+            // Evento do botão
+            btnEnviar.addEventListener('click', enviarMensagem);
+
+            // Permitir enviar com Enter no campo mensagem (sem shift)
+            mensagemInput.addEventListener('keydown', function(e) {
+                if (e.key === 'Enter' && !e.shiftKey) {
+                    e.preventDefault();  // impede quebra de linha
+                    enviarMensagem();
+                }
+            });
+
+            // Carregar dados iniciais
+            carregarMensagens();
+
+            // Caso queira persistir alterações em outras abas (opcional)
+            window.addEventListener('storage', function(e) {
+                if (e.key === 'mensagensMural') {
+                    carregarMensagens();
+                }
+            });
+        })();
+    </script>
+</body>
+</html>
